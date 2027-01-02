@@ -1342,11 +1342,22 @@ button.cell { padding: 0; font: inherit; color: inherit; -webkit-appearance: non
       return btn ? parseInt(btn.getAttribute('data-dream'), 10) : -1;
     }
 
+    var lastPointer = '';  /* 마지막으로 누른 입력 종류 (mouse · touch · pen · key) */
+    grid.addEventListener('pointerdown', function (ev) { lastPointer = ev.pointerType || ''; });
+    grid.addEventListener('keydown', function () { lastPointer = 'key'; });
+
     grid.addEventListener('click', function (ev) {
       var idx = cellIndex(ev);
       if (idx < 0) { return; }
-      locked = (locked === idx) ? -1 : idx;
-      paint(locked >= 0 ? locked : preview);
+      if (locked === idx) {
+        locked = -1;
+        /* 터치·키보드에서는 그 자리에서 접어 안내 한 줄로 돌아가고, 마우스는 커서를 치울 때까지 미리보기를 남겨 둡니다 */
+        if (lastPointer !== 'mouse') { preview = -1; }
+        paint(preview);
+      } else {
+        locked = idx;
+        paint(locked);
+      }
     });
 
     /* hover 미리보기는 마우스에서만 (터치에서는 탭 = 고정) */
